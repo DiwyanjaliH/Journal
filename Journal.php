@@ -316,7 +316,7 @@
   <header class="sd-topbar" role="banner">
     <div class="container sd-topbar-row">
       <a class="sd-brand" href="#">
-        <img src="images/logo.png" alt="SLJSS logo">
+        <img src="logo.png" alt="SLJSS logo">
         <span>Sri Lankan Journal of Sport Sciences</span>
       </a>
 
@@ -357,7 +357,7 @@
   <section class="journal-hero">
     <div class="container journal-hero-row">
       <div class="journal-cover">
-        <img src="images/SLJSS copy.png" alt="Journal cover">
+        <img src="SLJSS copy.png" alt="Journal cover">
       </div>
 
       <div class="journal-meta">
