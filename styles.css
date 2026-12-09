@@ -1,0 +1,551 @@
+/* =======================
+   FAPS Journal — ScienceDirect-like
+   ======================= */
+
+/* ---- Color system ---- */
+:root{
+  /* ScienceDirect banner */
+  --sd-blue: #006b8f;        /* main blue band */
+  --sd-blue-d: #005874;      /* hover/darker */
+  --sd-blue-ink: #e6f6fb;    /* soft text on blue */
+
+  /* General UI */
+  --ink: #0f172a;
+  --muted: #64748b;
+  --bg: #ffffff;
+  --soft: #f6f8fc;
+  --line: #e6e9f1;
+
+  /* Actions */
+  --primary: #0b5ed7;
+  --primary-d: #084bb0;
+
+  /* Badges */
+  --oa: #16a34a;
+  --cat: #4f46e5;
+
+  /* Layout */
+  --topbar-h: 82px;
+}
+
+/* ---- Resets ---- */
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  color:var(--ink); background:var(--bg); line-height:1.55;
+}
+a{ color:var(--primary); text-decoration:none; }
+a:hover{ color:var(--primary-d); text-decoration:underline; }
+img{ max-width:100%; display:block; }
+
+/* ---- Layout helpers ---- */
+.container{ width:min(1240px,92vw); margin:0 auto; }
+.card{
+  background:#fff; border:1px solid var(--line); border-radius:14px;
+  padding:1.1rem 1.25rem; box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+
+/* =======================
+   Top bar (slim, sticky)
+   ======================= */
+.sd-topbar{
+  position:sticky; top:0; z-index:50;
+  background:#fff; border-bottom:1px solid var(--line);
+}
+.sd-topbar-row{ display:flex; align-items:center; gap:1rem; min-height:var(--topbar-h); }
+.sd-brand{ display:flex; align-items:center; gap:.6rem; color:var(--ink); font-weight:800; letter-spacing:.2px; }
+.sd-brand img{ height:58px; width:auto; max-width:360px; object-fit:contain; }
+.sd-nav{ margin-left:auto; display:flex; align-items:center; gap:1rem; }
+.sd-link{ font-weight:700; color:var(--ink); padding:.35rem .25rem; }
+.sd-link:hover{ color:var(--primary-d); }
+.sd-search{
+  display:flex; align-items:center; gap:.45rem; padding:.2rem .5rem;
+  border:1px solid var(--line); border-radius:999px;
+}
+.sd-search svg{ width:18px; height:18px; fill:none; stroke:#64748b; stroke-width:2; }
+.sd-search input{ border:0; outline:0; padding:.35rem .1rem; width:220px; font-size:.95rem; }
+.sd-menu-btn{ display:none; margin-left:.5rem; background:transparent; border:0; padding:.4rem; }
+.sd-menu-btn span{ display:block; width:20px; height:2px; background:#334155; margin:3px 0; }
+
+/* =======================
+   Journal hero (BLUE BAND)
+   ======================= */
+/* The big blue horizontal band like ScienceDirect */
+.journal-hero.sd{
+  background:var(--sd-blue);
+  color:#fff;
+  border-bottom:0;
+}
+.journal-hero.sd .journal-hero-row{
+  display:flex; gap:1.25rem; align-items:center;
+  padding: 2.4rem 0;                 /* taller like SD */
+}
+.journal-hero.sd .journal-cover img{
+  width:140px; height:186px; object-fit:cover;
+  border-radius:6px; background:#0a2230;
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow: 0 6px 24px rgba(0,0,0,.25);
+}
+.journal-hero.sd .journal-meta{ min-width:0; }
+.journal-hero.sd .journal-title{
+  margin:0;
+  color:#fff;
+  font-size:clamp(1.6rem,3.6vw,2.4rem);
+  font-weight:900; letter-spacing:.2px;
+}
+.journal-hero.sd .journal-title span{ color:#fff; text-decoration:underline; text-decoration-color:rgba(255,255,255,.4); text-decoration-thickness:3px; text-underline-offset:6px; }
+.journal-hero.sd .journal-sub{ margin:.25rem 0 1rem; color:var(--sd-blue-ink); font-weight:600; }
+
+/* Buttons on blue */
+.btn{ border:1px solid transparent; border-radius:12px; padding:.6rem 1rem; font-weight:800; letter-spacing:.03em; }
+.journal-hero.sd .btn-primary{ background:#fff; color:var(--sd-blue); }
+.journal-hero.sd .btn-primary:hover{ background:#f6f9fb; }
+.journal-hero.sd .btn-outline{ background:transparent; color:#fff; border-color:rgba(255,255,255,.35); }
+.journal-hero.sd .btn-outline:hover{ background:rgba(255,255,255,.1); }
+
+.journal-actions{ display:flex; gap:.6rem; margin-bottom:.9rem; }
+
+/* KPI chips on blue */
+.journal-kpis{ display:flex; gap:.8rem; flex-wrap:wrap; }
+.kpi-item{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.22);
+  color:#fff; border-radius:10px; padding:.55rem .8rem;
+}
+.kpi-top{ color:#e3f4fa; font-size:.85rem; }
+.kpi-val{ font-weight:800; }
+
+/* Thin brighter accent line under the blue band (optional, SD vibe) */
+.journal-hero.sd::after{
+  content:""; display:block; height:4px;
+  background:#00a0c6;               /* accent stripe */
+}
+
+/* =======================
+   Tabs row (sticks under top bar)
+   ======================= */
+.journal-tabs{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:#fff; }
+.journal-tabs.sticky{ position:sticky; top:var(--topbar-h); z-index:25; }
+.tabs-row{ display:flex; gap:1rem; align-items:center; }
+.tab{ position:relative; padding:.9rem .6rem; font-weight:700; color:var(--ink); }
+.tab:hover{ color:var(--primary-d); }
+.tab.active{ color:var(--primary); }
+.tab.active::after{
+  content:""; position:absolute; left:.6rem; right:.6rem; bottom:0; height:3px; background:var(--primary);
+}
+
+/* =======================
+   Search strip below tabs
+   ======================= */
+.journal-search{ background:#fcfdff; border-bottom:1px solid var(--line); }
+.search-row{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.9rem 0; }
+.search-form{ display:flex; gap:.6rem; flex:1 1 auto; max-width:680px; }
+.search-form input{
+  flex:1 1 auto; padding:.7rem .9rem; border:1px solid var(--line); border-radius:10px; font-size:1rem;
+}
+.search-form button{ white-space:nowrap; }
+.quick-links{ display:flex; gap:1rem; }
+.quick-links a{ color:var(--muted); font-weight:600; }
+.quick-links a:hover{ color:var(--primary-d); }
+
+/* =======================
+   Main SD-like layout
+   ======================= */
+.sd-layout{ display:grid; grid-template-columns:280px 1fr; gap:1.2rem; padding:1.4rem 0 2.2rem; }
+.sd-left .filter + .filter{ margin-top:.9rem; }
+.filter-title{ margin:.1rem 0 .6rem; font-size:1rem; font-weight:800; }
+.filter-list{ list-style:none; margin:0; padding:0; display:grid; gap:.35rem; }
+.filter-list a{ color:var(--ink); font-weight:600; }
+.filter-list a:hover{ color:var(--primary-d); text-decoration:none; }
+
+.h-like{ margin:.2rem 0 .8rem; font-size:1.3rem; }
+
+/* Article rows */
+.sd-article + .sd-article{ margin-top:.9rem; }
+.meta-line{ display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.9rem; }
+.badge{
+  display:inline-block; padding:.22rem .55rem; border-radius:999px; border:1px solid var(--line);
+  background:#f1f5f9; color:#0f172a; font-size:.82rem; font-weight:700;
+}
+.badge.cat{ background:#eef2ff; color:#3730a3; border-color:#e0e7ff; }
+.badge.oa{ background:#ecfdf5; color:var(--oa); border-color:#dcfce7; }
+.date{ margin-left:auto; color:var(--muted); }
+
+.title{ margin:.25rem 0 .3rem; font-size:1.05rem; line-height:1.35; }
+.title a{ color:var(--ink); }
+.title a:hover{ color:var(--primary-d); text-decoration:underline; }
+.authors{ color:var(--muted); font-size:.95rem; margin-bottom:.4rem; }
+.actions{ display:flex; align-items:center; gap:.5rem; }
+.actions .lnk{ font-weight:700; color:var(--primary); }
+.actions .lnk:hover{ color:var(--primary-d); text-decoration:underline; }
+.actions .sep{ color:#94a3b8; }
+
+/* Footer */
+.footer{ background:#0f172a; color:#dbeafe; padding:2rem 0 1rem; border-top:2px solid #0b5ed7; }
+.footer a{ color:#bfdbfe; }
+.footer-grid{ display:grid; gap:1rem; grid-template-columns:2fr 1fr; }
+.footer-nav{ display:flex; gap:1rem; justify-content:flex-end; }
+.brand-line{ font-weight:900; }
+.muted{ color:#c7d2fe; }
+.copyright{ margin-top:1rem; text-align:center; font-size:.85rem; opacity:.9; }
+
+/* Accessibility helper */
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+
+/* =======================
+   Responsive tweaks
+   ======================= */
+@media (min-width:1280px){
+  .container{ width:min(1320px,94vw); }
+}
+@media (max-width:1000px){
+  .journal-hero.sd .journal-hero-row{ align-items:flex-start; padding:1.6rem 0; }
+  .sd-layout{ grid-template-columns:1fr; }
+}
+@media (max-width:920px){
+  .sd-search input{ width:140px; }
+}
+@media (max-width:760px){
+  .journal-hero.sd .journal-cover img{ width:110px; height:148px; }
+  .quick-links{ display:none; }
+}
+@media (max-width:720px){
+  .sd-nav{ display:none; }  /* collapse into burger (visual only) */
+  .sd-menu-btn{ display:block; }
+}
+@media (max-width:640px){
+  .tabs-row{ overflow:auto; white-space:nowrap; }
+}
+
+/* =======================
+   Open Access Policy
+   ======================= */
+.open-access-card{
+  position:relative;
+}
+
+.open-access-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem;
+  margin:1.1rem 0;
+}
+
+.open-access-box{
+  border:1px solid var(--line);
+  background:var(--soft);
+  border-radius:14px;
+  padding:1.1rem;
+}
+
+.open-access-box h4{
+  margin-top:0;
+}
+
+.fee-table-wrap{
+  overflow-x:auto;
+  margin-top:.6rem;
+}
+
+.fee-table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  border:1px solid var(--line);
+}
+
+.fee-table th,
+.fee-table td{
+  padding:.7rem .8rem;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  font-size:.9rem;
+}
+
+.fee-table th{
+  background:#eef6ff;
+  color:var(--primary);
+}
+
+.fee-table tr:last-child td{
+  border-bottom:0;
+}
+
+.policy-small{
+  margin:.6rem 0 0;
+  font-size:.85rem;
+  color:var(--muted);
+}
+
+.policy-note{
+  margin:1rem 0;
+  padding:1rem 1.1rem;
+  border:1px solid #bfdbfe;
+  border-radius:14px;
+  background:#eff6ff;
+  color:#1e3a8a;
+}
+
+.license-panel{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  flex-wrap:wrap;
+  padding:1rem;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#f8fafc;
+}
+
+.license-panel img{
+  width:88px;
+  height:31px;
+  display:block;
+}
+
+.license-panel p{
+  margin:0;
+}
+
+/* =======================
+   Creative Commons notice
+   ======================= */
+.cc-license{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:14px 16px;
+  text-align:center;
+  font-size:13px;
+  color:#c7d2fe;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+
+.cc-license img{
+  width:88px;
+  height:31px;
+  display:block;
+}
+
+.cc-license a{
+  color:#bfdbfe;
+  text-decoration:none;
+}
+
+.cc-license a:hover{
+  color:#fff;
+  text-decoration:underline;
+}
+
+@media (max-width:720px){
+  .open-access-grid{
+    grid-template-columns:1fr;
+  }
+
+  .license-panel{
+    align-items:flex-start;
+  }
+}
+
+
+
+@media (max-width:920px){
+  .sd-brand img{ height:50px; max-width:280px; }
+}
+
+/* =======================
+   Detailed Editorial Board
+   ======================= */
+.editorial-board-section .board-group{
+  margin-top:28px;
+}
+
+.editorial-board-section .board-group > h4{
+  margin:0 0 14px;
+  padding-bottom:8px;
+  border-bottom:2px solid var(--line);
+  color:var(--primary);
+  font-size:20px;
+}
+
+.editorial-grid-detailed{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.editorial-grid-detailed .editor-card{
+  padding:20px;
+  border-left:4px solid var(--primary);
+  box-shadow:0 4px 14px rgba(15,23,42,.04);
+}
+
+.editorial-grid-detailed .editor-card strong{
+  color:var(--primary);
+  font-size:17px;
+  line-height:1.35;
+}
+
+.editorial-grid-detailed .editor-card .editor-role{
+  color:var(--primary);
+  font-weight:800;
+  margin-top:7px;
+  margin-bottom:4px;
+}
+
+.editorial-grid-detailed .editor-card span{
+  line-height:1.5;
+}
+
+@media (max-width:720px){
+  .editorial-grid-detailed{
+    grid-template-columns:1fr;
+  }
+}
+
+/* =======================
+   Top journal search and quick links
+   ======================= */
+.top-journal-tools{
+  background:#f8fafc;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+
+.top-journal-tools-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:10px 0;
+}
+
+.top-search-form{
+  flex:1 1 620px;
+  max-width:700px;
+}
+
+.top-quick-links{
+  flex:0 0 auto;
+  align-items:center;
+  white-space:nowrap;
+}
+
+.top-quick-links a{
+  color:var(--primary);
+  font-weight:800;
+}
+
+.top-quick-links a:hover{
+  color:var(--primary-d);
+  text-decoration:underline;
+}
+
+@media (max-width:980px){
+  .top-journal-tools-row{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+
+  .top-search-form{
+    max-width:none;
+    flex-basis:auto;
+  }
+
+  .top-quick-links{
+    justify-content:flex-start;
+    flex-wrap:wrap;
+    white-space:normal;
+  }
+}
+
+@media (max-width:720px){
+  .top-search-form{
+    flex-direction:column;
+  }
+}
+
+/* Top Submit button */
+.top-submit-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 16px;
+  border-radius:999px;
+  background:var(--primary);
+  color:#fff !important;
+  font-weight:800;
+  text-decoration:none !important;
+  border:1px solid var(--primary);
+  transition:background .15s ease, transform .15s ease;
+}
+
+.top-submit-btn:hover{
+  background:var(--primary-d);
+  border-color:var(--primary-d);
+  color:#fff !important;
+  transform:translateY(-1px);
+}
+
+/* Top Join as a Reviewer button */
+.top-reviewer-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 16px;
+  border-radius:999px;
+  background:#fff;
+  color:var(--primary) !important;
+  border:1px solid var(--primary);
+  font-weight:800;
+  text-decoration:none !important;
+  transition:background .15s ease, color .15s ease, transform .15s ease;
+}
+
+.top-reviewer-btn:hover{
+  background:var(--primary);
+  color:#fff !important;
+  transform:translateY(-1px);
+}
+
+/* =======================
+   Journal details in About section
+   ======================= */
+.about-details-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin:14px 0 24px;
+}
+
+.about-detail-card{
+  padding:16px 18px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--soft);
+}
+
+.about-detail-card strong{
+  display:block;
+  color:var(--primary);
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-bottom:5px;
+}
+
+.about-detail-card span{
+  display:block;
+  color:var(--ink);
+  font-size:16px;
+  font-weight:800;
+}
+
+@media (max-width:720px){
+  .about-details-grid{
+    grid-template-columns:1fr;
+  }
+}
+

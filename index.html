@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Launch | Sri Lankan Journal of Sport Sciences</title>
+
+  <style>
+    :root { --accent:#f4a261; --primary:#0b3b75; --primary-2:#0f5ea8; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif; color: #fff; overflow: hidden;
+      background: linear-gradient(135deg, #082a55, #0b3b75 55%, #0f5ea8);
+    }
+
+    /* ---------- Background sports slideshow (blurred) ---------- */
+    .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+    .bg-slide {
+      position: absolute; inset: -40px; background-size: cover; background-position: center;
+      filter: blur(7px) brightness(.7) saturate(1.1);
+      opacity: 0; animation: bgFade 24s infinite, bgZoom 24s infinite;
+    }
+    .bg-slide:nth-child(1) { background-image: url("images/sport1.jpg"); animation-delay: 0s; }
+    .bg-slide:nth-child(2) { background-image: url("images/sport2.jpg"); animation-delay: 6s; }
+    .bg-slide:nth-child(3) { background-image: url("images/sport3.jpg"); animation-delay: 12s; }
+    .bg-slide:nth-child(4) { background-image: url("images/sport4.jpg"); animation-delay: 18s; }
+    @keyframes bgFade { 0%{opacity:0} 6%{opacity:1} 25%{opacity:1} 31%{opacity:0} 100%{opacity:0} }
+    @keyframes bgZoom { from{transform:scale(1)} to{transform:scale(1.12)} }
+    .bg-tint {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 80% 12%, rgba(244,162,97,.28), transparent 42%),
+        linear-gradient(180deg, rgba(8,42,85,.55), rgba(8,42,85,.8));
+    }
+
+    /* ---------- Stage ---------- */
+    .stage { position: relative; z-index: 1; height: 100%; display: grid; place-items: center; padding: 20px; }
+
+    /* ---------- Glass container ---------- */
+    .glass {
+      width: min(760px, 100%); padding: 46px 40px 42px; text-align: center;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 28px;
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .stage.counting .glass { opacity: 0; transform: scale(.92); pointer-events: none; position: absolute; }
+
+    .kicker { font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+    .title  { margin: 14px 0 8px; font-size: clamp(32px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.04em; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+    .univ   { margin: 0; font-size: clamp(14px, 2vw, 18px); color: rgba(255,255,255,.9); }
+
+    /* ---------- Launch button ---------- */
+    .launch-btn {
+      position: relative; display: inline-flex; align-items: center; gap: 14px;
+      padding: 18px 46px 18px 34px; border: 0; border-radius: 999px; cursor: pointer;
+      background: linear-gradient(135deg, #ffb877, #f4a261 45%, #ee8a3c);
+      color: #1b1305; font: 900 22px/1 Arial, Helvetica, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+      box-shadow: 0 16px 40px rgba(244,162,97,.45), inset 0 2px 0 rgba(255,255,255,.55);
+      transition: transform .18s ease, box-shadow .18s ease;
+      animation: btnGlow 2.2s ease-in-out infinite;
+    }
+    .launch-btn:hover  { transform: translateY(-3px) scale(1.04); box-shadow: 0 22px 54px rgba(244,162,97,.6), inset 0 2px 0 rgba(255,255,255,.6); }
+    .launch-btn:active { transform: scale(.98); }
+    .launch-btn svg { width: 26px; height: 26px; fill: #1b1305; }
+    .launch-btn::after {
+      content: ""; position: absolute; inset: 0; border-radius: 999px;
+      border: 2px solid rgba(244,162,97,.9); animation: btnRing 2.2s ease-out infinite; pointer-events: none;
+    }
+    @keyframes btnGlow { 0%,100%{ filter: brightness(1) } 50%{ filter: brightness(1.08) } }
+    @keyframes btnRing { 0%{ transform: scale(1); opacity: .9 } 100%{ transform: scale(1.35, 1.7); opacity: 0 } }
+
+    /* ---------- Countdown ---------- */
+    .count-wrap { position: relative; width: min(80vmin, 560px); aspect-ratio: 1; display: none; place-items: center; }
+    .stage.counting .count-wrap { display: grid; }
+
+    /* static glowing rings (orange) */
+    .count-wrap::before, .count-wrap::after {
+      content: ""; position: absolute; border-radius: 50%; inset: 14%;
+      border: 2px solid rgba(255,184,119,.55);
+      box-shadow: 0 0 46px rgba(238,138,60,.5), inset 0 0 46px rgba(244,162,97,.3);
+    }
+    .count-wrap::after { inset: 28%; border-color: rgba(238,125,43,.85); }
+
+    /* waves spawned each second (orange shades, set per wave via --rc / --rg) */
+    .ripple {
+      position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; margin: -18% 0 0 -18%;
+      border-radius: 50%;
+      border: 4px solid var(--rc, #f4a261);
+      background: radial-gradient(circle, transparent 55%, var(--rg, rgba(244,162,97,.18)) 100%);
+      box-shadow: 0 0 30px var(--rc, #f4a261), inset 0 0 30px var(--rg, rgba(244,162,97,.18));
+      animation: ripple 1.9s ease-out forwards; pointer-events: none;
+    }
+    @keyframes ripple { 0%{ transform: scale(.7); opacity: .95 } 100%{ transform: scale(3.4); opacity: 0 } }
+
+    .num {
+      position: relative; z-index: 2; font-size: clamp(120px, 30vmin, 280px); font-weight: 900; line-height: 1;
+      font-variant-numeric: tabular-nums; text-shadow: 0 8px 50px rgba(0,0,0,.45), 0 0 50px rgba(238,138,60,.65);
+    }
+    .num.pop { animation: pop 1s ease-out; }
+    @keyframes pop { 0%{ transform: scale(1.8); opacity: 0 } 22%{ transform: scale(1); opacity: 1 } 85%{ transform: scale(.94); opacity: 1 } 100%{ transform: scale(.82); opacity: .3 } }
+
+    /* ---------- Big zoom-in "Welcome to SLJSS" ---------- */
+    .welcome {
+      position: relative; z-index: 2; display: none; text-align: center; width: 100vw;
+      animation: welZoom 2.2s cubic-bezier(.16,.8,.3,1) forwards;
+    }
+    .welcome .w-small {
+      display: block; font-size: clamp(26px, 6vmin, 64px); font-weight: 800; letter-spacing: .3em;
+      text-transform: uppercase; color: #ffd2a6; text-shadow: 0 4px 30px rgba(0,0,0,.45);
+    }
+    .welcome .w-big {
+      display: block; font-size: clamp(100px, 30vmin, 380px); font-weight: 900; line-height: .95; letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #ffffff 10%, #ffd2a6 45%, #f4a261 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 10px 40px rgba(238,138,60,.7));
+    }
+    @keyframes welZoom {
+      0%   { transform: scale(.15); opacity: 0; }
+      35%  { opacity: 1; }
+      60%  { transform: scale(1); }
+      100% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .stage.done .count-wrap { width: 100vw; height: 100vh; aspect-ratio: auto; }
+    .stage.done .count-wrap::before, .stage.done .count-wrap::after { display: none; }
+    .stage.done .num { display: none; }
+    .stage.done .welcome { display: block; }
+
+    .fade-out { animation: fadeOut .6s ease forwards; }
+    @keyframes fadeOut { to { opacity: 0; } }
+
+    @media (max-width: 520px) {
+      .glass { padding: 34px 22px 32px; }
+      .launch-btn { font-size: 19px; padding: 16px 38px 16px 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-slide, .launch-btn, .launch-btn::after { animation: none; }
+      .bg-slide:first-child { opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Blurred sports background -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    <div class="bg-tint"></div>
+  </div>
+
+  <main class="stage" id="stage">
+
+    <!-- Glass info container -->
+    <section class="glass" id="glass">
+      <div class="kicker">Official Launch</div>
+      <h1 class="title">Sri Lankan Journal of Sport Sciences</h1>
+      <p class="univ">Faculty of Applied Sciences, Sabaragamuwa University of Sri Lanka</p>
+      <br><br>
+      <button class="launch-btn" id="launch-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3.5 2.2 5.5 5.6 5.5 9.4 0 1.2-.2 2.3-.6 3.3l2.1 2.1v3.7l-3.3-1.6a8.3 8.3 0 0 1-3.7.9 8.3 8.3 0 0 1-3.7-.9L4.9 21v-3.7L7 15.2a9 9 0 0 1-.6-3.8C6.5 7.6 8.5 4.2 12 2zm0 6.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/></svg>
+        Launch
+      </button>
+    </section>
+
+    <!-- Countdown with waves -->
+    <div class="count-wrap" id="count-wrap" aria-live="polite">
+      <div class="num" id="num">10</div>
+      <div class="welcome" id="welcome">
+        <span class="w-small">Welcome to</span>
+        <span class="w-big">SLJSS</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var JOURNAL_URL = "Journal.php";   // page to open when the countdown ends
+      var START_FROM  = 10;
+      var REDIRECT_DELAY = 2200;         // ms the big "Welcome to SLJSS" zoom shows before opening the journal
+
+      var stage = document.getElementById("stage");
+      var wrap  = document.getElementById("count-wrap");
+      var numEl = document.getElementById("num");
+      var btn   = document.getElementById("launch-btn");
+
+      // Orange shades for the waves: [border/glow colour, inner fill]
+      var WAVES = [
+        ["#ffb877", "rgba(255,184,119,.20)"],   // light orange
+        ["#f4a261", "rgba(244,162,97,.22)"],    // brand orange
+        ["#ee7d2b", "rgba(238,125,43,.25)"]     // deep orange
+      ];
+
+      // ?skip goes straight to the journal (for testing)
+      if (location.search.indexOf("skip") !== -1) { location.replace(JOURNAL_URL); return; }
+
+      function spawnWaves() {
+        for (var i = 0; i < WAVES.length; i++) {
+          (function (d) {
+            var r = document.createElement("div");
+            r.className = "ripple";
+            r.style.setProperty("--rc", WAVES[d][0]);
+            r.style.setProperty("--rg", WAVES[d][1]);
+            r.style.animationDelay = (d * 0.28) + "s";
+            wrap.appendChild(r);
+            setTimeout(function () { r.remove(); }, 2400 + d * 280);
+          })(i);
+        }
+      }
+
+      function show(n) {
+        numEl.textContent = n;
+        numEl.classList.remove("pop");
+        void numEl.offsetWidth;
+        numEl.classList.add("pop");
+        spawnWaves();
+      }
+
+      function go() {
+        document.body.classList.add("fade-out");
+        setTimeout(function () { location.href = JOURNAL_URL; }, 500);
+      }
+
+      btn.addEventListener("click", function () {
+        var n = START_FROM;
+        stage.classList.add("counting");
+        show(n);
+
+        var timer = setInterval(function () {
+          n--;
+          if (n >= 1) { show(n); return; }
+          clearInterval(timer);
+          stage.classList.add("done");
+          spawnWaves();
+          setTimeout(go, REDIRECT_DELAY);
+        }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
